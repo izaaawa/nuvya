@@ -73,6 +73,22 @@ input:focus{outline:none;border-color:var(--gold)}
 #chat{bottom:96px;width:62vw;font-size:12px}.sk{width:60px;height:60px;font-size:9.5px}.sk svg{width:22px;height:22px}#hint{bottom:200px}}
 @media(max-width:420px){.cls{grid-template-columns:minmax(0,1fr)}.cl{display:flex;align-items:center;gap:10px;text-align:left}.cl canvas{margin:0;flex:none;width:64px;height:64px}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#toast,.bar i,#hint{transition:none}}
+.sc{width:min(760px,100%);background:linear-gradient(#123226,#0a1c16);border:2px solid #e2b54a;border-radius:24px;box-shadow:0 0 0 1px #0008,0 0 34px rgba(226,181,74,.28),0 20px 60px #000a;position:relative;padding:clamp(16px,3.5vw,28px);margin-top:18px}
+.sc::before{content:'';position:absolute;top:-16px;left:50%;width:26px;height:26px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#b6fff0,#27b3a2);border:2px solid #e2b54a;border-radius:5px}
+#sclose{position:absolute;top:14px;right:14px;min-height:36px;padding:4px 14px}
+.sc h1{font-size:clamp(22px,4.4vw,34px);text-transform:uppercase;letter-spacing:.03em;margin:10px 64px 4px}.sc h1 .sp{font-size:.5em;vertical-align:middle}
+.stag{text-align:center;font-weight:800;margin:0 0 10px;color:#f4e3b0}
+.srv{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 14px;width:fit-content;max-width:100%;background:#0c2a2a;border:1px solid #2f6f7a;border-radius:999px;padding:5px 16px;color:#9fe8ff;font-weight:800;font-size:14px}.srv svg{flex:none}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}.hrow label{margin:0}.hrow input{margin:0}
+.sh{display:flex;align-items:center;gap:12px;justify-content:center;font:900 clamp(18px,3.5vw,24px)/1.2 Cinzel,serif;color:#f2c14e;margin:6px 0 12px}.sh::before,.sh::after{content:'';flex:1;height:1px;background:rgba(226,181,74,.5)}
+.sc .cl{border-radius:16px;padding:10px 8px 12px}.sc .cl b{font:900 20px/1.2 Cinzel,serif;margin-bottom:6px}
+.sc .cl.on{box-shadow:0 0 0 3px rgba(242,193,78,.35),0 0 22px rgba(242,193,78,.35)}
+.ctags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}.ctags i{font-style:normal;font-size:11px;font-weight:800;border:1px solid rgba(226,181,74,.55);border-radius:7px;padding:2px 6px;background:#0a1712;white-space:nowrap}.ctxt{display:block}
+.sc .big{border-radius:999px}
+.sc .help{border:1px solid rgba(226,181,74,.4);border-radius:16px;background:#0a1c16}.sc .help ul{list-style:none;padding:0;margin:0}.sc .help li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:3px 0}
+#sopen{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:auto;padding:0 28px;z-index:5;border-radius:999px}
+@media(max-width:480px){.hrow{grid-template-columns:minmax(0,1fr);gap:6px}.sc h1{margin:34px 0 4px}}
+@media(max-width:420px){.ctags{justify-content:flex-start}}
 .card.wide.gf{width:min(1060px,100%);background:linear-gradient(#0f2a22,#0a1c17);border:2px solid #e2b54a;border-radius:22px;box-shadow:0 0 0 1px #0008,0 0 30px rgba(226,181,74,.25),0 20px 60px #000a}
 .card.wide.gf.st{width:min(880px,100%)}
 .gf .mhead h2{flex:1;text-align:center;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(24px,4vw,36px)}
@@ -161,25 +177,30 @@ button.it.pw{cursor:pointer}
  <div id="toast"></div>
 </div></div>
 
-<div id="start" class="overlay"><div class="card">
- <h1>Les Terres de Nuvya</h1>
- <p class="sub">10 terres magiques, des monstres, des coffres pleins de trésors, le niveau 100 à atteindre… et maintenant de vrais amis pour jouer avec toi !</p>
- <p class="netst" id="netst">Connexion au serveur…</p>
- <label>Ton nom de héros<input id="nm" maxlength="14" value="Héros" autocomplete="off"></label>
+<div id="start" class="overlay"><div class="card sc">
+ <button id="sclose" class="btn" type="button">Fermer</button>
+ <h1><span class="sp">✦</span> Les Terres de Nuvya <span class="sp">✦</span></h1>
+ <p class="stag">Aventure • Coopération • Exploration</p>
+ <p class="srv"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="currentColor"/></svg><span id="netst">Connexion au serveur…</span></p>
+ <div class="hrow"><label for="nm">👤 Nom du héros</label><input id="nm" maxlength="14" value="Héros" autocomplete="off"></div>
+ <div class="sh">✦ Choisis ta classe ✦</div>
  <div class="cls" id="cls"></div>
- <button id="go" class="big">Jouer !</button>
+ <button id="go" class="big">▶ Jouer !</button>
  <button id="cont" class="big alt hide"></button>
  <button id="inst" class="big alt hide">📱 Installer l'application</button>
  <p id="insthelp" class="netst hide" style="margin:12px 0 0"></p>
- <div class="help"><b>Comment jouer</b><ul>
-  <li>Clique (ou touche l'écran) par terre pour marcher. Les flèches ou Z Q S D marchent aussi.</li>
-  <li>Clique sur un monstre : ton héros l'attaque tout seul, et tes pouvoirs visent ce monstre-là tant qu'il est en vie (Échap pour ne plus le viser).</li>
-  <li>Pouvoirs : touches 1, 2, 3, 4 ou les gros boutons en bas.</li>
-  <li>Marche sur un coffre pour l'ouvrir. Le bouton Sac (touche I) montre tes trésors.</li>
-  <li>Les 10 terres sont en cercles autour du village : avance tout droit pour aller plus loin. Plus tu t'éloignes, plus c'est dur !</li><li>Chaque terre a un drapeau checkpoint : touche-le, et si tu tombes, tu repars de là.</li>
-  <li>⚔️ Combat entre joueurs : clique sur un joueur puis « Attaquer » (pas dans les camps). Maintiens Espace pour bloquer. Si tu bloques pile au bon moment, c'est une parade : l'attaque est annulée !</li><li>Chaque classe a ses 3 pouvoirs rien qu'à elle.</li><li>🌟 Talents (touche T) : à chaque niveau tu gagnes un point pour rendre ton héros plus fort.</li><li>🛡 Équipe : clique sur un joueur ou ouvre la Carte (M) pour l'inviter. Jusqu'à 4 amis, avec un bonus d'XP !</li><li>⚙️ Réglages (touche O) : change ton pseudo et le volume des sons.</li>
-  <li>Les vrais joueurs ont leur nom en bleu. Appuie sur Entrée pour leur écrire. La Carte (touche M) montre qui est en ligne.</li></ul></div>
+ <div class="help"><div class="sh">📖 Comment jouer</div><ul>
+  <li><span>⌨️</span><span><b>Déplacements :</b> utilise Z Q S D ou les flèches pour marcher.</span></li>
+  <li><span>⚔️</span><span><b>Combat :</b> clique sur un monstre pour l'attaquer. Pour un joueur, clique dessus puis sur « Attaquer ».</span></li>
+  <li><span>⚡</span><span><b>Pouvoirs :</b> 1, 2, 3, 4 ou clic sur une touche de pouvoir pour utiliser tes compétences.</span></li>
+  <li><span>💰</span><span><b>Inventaire :</b> ouvre ton sac (I) pour gérer tes objets et pouvoirs.</span></li>
+  <li><span>🚩</span><span><b>Checkpoints :</b> avance autour du village pour activer des points de reprise.</span></li>
+  <li><span>⭐</span><span><b>Talents :</b> dépense des points à chaque niveau pour renforcer ton héros.</span></li>
+  <li><span>🛡️</span><span><b>Bloquer :</b> maintiens Espace. Pile au bon moment, c'est une parade qui annule l'attaque !</span></li>
+  <li><span>👥</span><span><b>Équipe :</b> ouvre la Carte (M) ou clique sur un joueur pour l'inviter. Jusqu'à 4 amis.</span></li>
+  <li><span>⚙️</span><span><b>Paramètres :</b> touche O pour changer ton pseudo et régler le son.</span></li></ul></div>
 </div></div>
+<button id="sopen" class="big hide" type="button">▶ Ouvrir le menu</button>
 <div id="dead" class="overlay hide"><div class="card"><h1>Oups, tu es tombé !</h1><p id="deadtxt"></p></div></div>
 <div id="modal" class="overlay hide"><div class="card wide"><div class="mhead"><h2 id="mt"></h2><button class="btn" id="mx">Fermer</button></div><div id="mb"></div></div></div>
 
@@ -288,7 +309,7 @@ const FB_CONFIG={apiKey:"AIzaSyDViUwUdZ6P3T5eHnN_yokHDReYhK7o1Yw",authDomain:"nu
 const NET={db:null,ref:null,ok:false,others:new Map(),mid:0,msg:'',last:'',t:0,id:'j'+Math.random().toString(36).slice(2,12)};
 const clean=s=>String(s).replace(/[\u0000-\u001f\u007f-\u009f​‌‎‏‪-‮⁠-⁯﻿]/g,'').trim();
 function netUI(){const n=NET.others.size,on=NET.ok;const r=$('ron');if(r)r.textContent=!NET.db?'Solo':on?(n+1)+' joueur'+(n?'s':''):'…';
- $('netst').textContent=!NET.db?'Mode solo : impossible de joindre le serveur.':on?'🌐 Connecté au serveur ! '+(n?n+' autre'+(n>1?'s':'')+' joueur'+(n>1?'s':'')+' en ligne.':'Personne d’autre pour l’instant.'):'Connexion au serveur…'}
+ $('netst').textContent=!NET.db?'Mode solo : impossible de joindre le serveur.':on?'Connecté au serveur — '+(n?n+' autre'+(n>1?'s':'')+' joueur'+(n>1?'s':'')+' en ligne':'aucun autre joueur proche pour l’instant'):'Connexion au serveur…'}
 function peerUpd(id,s){if(id===NET.id||!s||typeof s!=='object')return;
  if(typeof s.x!=='number'||typeof s.y!=='number'||!isFinite(s.x)||!isFinite(s.y)){NET.others.delete(id);netUI();return}
  let o=NET.others.get(id);const name=clean(s.n||'').slice(0,14)||'Joueur';
@@ -743,20 +764,22 @@ function blockOn(){if(!P||!running||P.dead||P.blk)return;P.blk=true;P.blkOk=time
 function blockOff(){if(!P||!P.blk)return;P.blk=false;P.blkEnd=time;netSend(0,true)}
 {const b=$('bBlk');b.addEventListener('pointerdown',e=>{e.preventDefault();blockOn()});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,blockOff);b.addEventListener('contextmenu',e=>e.preventDefault())}
 /* ---------- départ ---------- */
+const CINFO={guerrier:[['⚔ Mêlée','🛡 Résistance','🛡 Bouclier'],'Très solide, tape fort de près et protège ses alliés.'],mage:[['★ Magie','🔥 Zone','◎ Contrôle'],'Fragile, mais lance de puissants sorts de zone pour contrôler le combat.'],rodeuse:[['◎ Distance','➶ Vitesse','✛ Précision'],'Rapide, tire à l’arc de très loin et vise avec une grande précision.']};
 let pick='guerrier';const clsEl=$('cls');
-for(const [k,c] of Object.entries(CLASSES)){const b=h('button',{class:'cl'+(k===pick?' on':''),type:'button'}),p=h('canvas',{width:160,height:160});b.append(p,h('div',null,h('b',null,c.nom),c.txt));clsEl.append(b);
+for(const [k,c] of Object.entries(CLASSES)){const b=h('button',{class:'cl'+(k===pick?' on':''),type:'button'}),p=h('canvas',{width:160,height:160});b.append(p,h('div',null,h('b',null,c.nom),h('span',{class:'ctags'},...CINFO[k][0].map(t=>h('i',null,t))),h('span',{class:'ctxt'},CINFO[k][1])));clsEl.append(b);
  const old=cx;cx=p.getContext('2d');cx.scale(2,2);drawHero({x:40,y:74,face:1},k,false,true);cx=old;
  b.addEventListener('click',()=>{pick=k;clsEl.querySelectorAll('.cl').forEach(x=>x.classList.remove('on'));b.classList.add('on')})}
 buildWorld();zi=0;Z=ZD[0];
-const sv=load();let sure=false;if(sv&&CLASSES[sv.cls]){const c=$('cont'),g=$('go');c.classList.remove('hide','alt');c.textContent='Continuer avec '+sv.name+' (niv.'+sv.lvl+')';c.addEventListener('click',()=>begin(sv));g.before(c);g.classList.add('alt');g.textContent='Nouvelle partie'}
+const sv=load();let sure=false;if(sv&&CLASSES[sv.cls]){const c=$('cont'),g=$('go');c.classList.remove('hide','alt');c.textContent='▶ Continuer avec '+String(sv.name).toUpperCase()+' (niv. '+sv.lvl+')';c.addEventListener('click',()=>begin(sv));g.before(c);g.classList.add('alt');g.textContent='🎮 Nouvelle partie'}
 function begin(s){P={name:clean(s.name).slice(0,14)||'Héros',cls:s.cls,x:CX,y:CY+70,tx:null,ty:null,target:null,lvl:Math.min(MAXL,s.lvl||1),xp:s.xp||0,gold:s.gold||0,pot:s.pot??3,wpn:s.wpn&&s.wpn.k?s.wpn:null,arm:s.arm&&s.arm.k?s.arm:null,bag:s.bag||[],
   pows:s.pows||{frappe:1,feu:1,soin:1},slot:s.slot||['frappe','feu','soin'],mq:s.mq||0,ms:s.ms||0,mn:s.mn||0,sk:(s.sk&&typeof s.sk==='object')?s.sk:{},cp:0,cps:[0],cd:[0,0,0,0,0],dead:false,face:1,shield:0,rage:0,say:'',sayT:0};
  P.slot=CPOW[P.cls].slice();{const o=P.pows||{};P.pows={};for(const id of P.slot)P.pows[id]=Math.max(1,Math.min(5,+o[id]||1))}
  for(const it of P.bag.concat([P.wpn,P.arm]))if(it&&it.id>=uid)uid=it.id+1;
  stats(P);P.hp=P.max;P.mp=P.mmax;{let cp=Math.min(NZ-1,s.cp??s.zone??0);P.cp=cp;P.cps=Array.isArray(s.cps)?s.cps.filter(i=>i<=NZ-1):[...Array(cp+1).keys()];if(!P.cps.includes(cp))P.cps.push(cp);if(!P.cps.includes(0))P.cps.push(0)}
- P.x=camp(P.cp).x-60;P.y=camp(P.cp).y+70;zi=P.cp;Z=ZD[zi];curZone=zi;cam.x=P.x-W/2;cam.y=P.y-H/2;running=true;applyCfg();AU.start();AU.setZone(zi);$('start').classList.add('hide');$('ui').classList.remove('hide');skillUI();save();toast(Z.n);
+ P.x=camp(P.cp).x-60;P.y=camp(P.cp).y+70;zi=P.cp;Z=ZD[zi];curZone=zi;cam.x=P.x-W/2;cam.y=P.y-H/2;running=true;applyCfg();AU.start();AU.setZone(zi);$('start').classList.add('hide');$('sopen').classList.add('hide');$('ui').classList.remove('hide');skillUI();save();toast(Z.n);
  chat('Système','Bienvenue dans les Terres de Nuvya, '+P.name+' !',1);const n=NET.others.size;if(n)chat('Système',n+' autre'+(n>1?'s':'')+' joueur'+(n>1?'s':'')+' en ligne ! Leur nom est en bleu 🌐',1);netUI();netSend(0,true);setTimeout(()=>{$('hint').style.opacity=0},15000)}
 $('go').addEventListener('click',()=>{if(sv&&CLASSES[sv.cls]&&!sure){sure=true;$('go').textContent='Sûr ? Ça efface '+sv.name+'. Clique encore pour confirmer';return}try{const o=localStorage.getItem('nuvya2');if(o)localStorage.setItem('nuvya2_copie',o)}catch(e){}begin({name:($('nm').value.trim()||'Héros'),cls:pick})});
+$('sclose').addEventListener('click',()=>{$('start').classList.add('hide');$('sopen').classList.remove('hide')});$('sopen').addEventListener('click',()=>{$('sopen').classList.add('hide');$('start').classList.remove('hide')});
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 netUI();
 window.__nv=()=>({P,mons,chests,zi,travel,camp,VX,VY,RIN,openChest,gainXP,bag,map,closeModal,skill,NET,TEAM,teamMates,teamUI,blockOn,blockOff,pvpOk,onHit,talents});
