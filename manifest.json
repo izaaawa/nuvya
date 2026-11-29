@@ -1,0 +1,30 @@
+{
+  "name": "Les Terres de Nuvya",
+  "short_name": "Nuvya",
+  "description": "Jeu d'aventure multijoueur : 10 terres, des monstres, des trésors et de vrais amis.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b1a12",
+  "theme_color": "#0b1a12",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
