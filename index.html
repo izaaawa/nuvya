@@ -257,6 +257,7 @@ function peerUpd(id,s){if(id===NET.id||!s||typeof s!=='object')return;
  const pl=db.ref('players');pl.on('child_added',s=>peerUpd(s.key,s.val()));pl.on('child_changed',s=>peerUpd(s.key,s.val()));
  pl.on('child_removed',s=>{const o=NET.others.get(s.key);if(o){if(running)chat('Système',o.name+' est parti 👋',1);NET.others.delete(s.key)}netUI()});
  db.ref('invites/'+NET.id).on('child_added',s=>{const v=s.val()||{};s.ref.remove().catch(()=>{});if(typeof v.p!=='string'||Math.abs(Date.now()-(+v.t||0))>120000)return;showInvite(clean(v.n||'').slice(0,14)||'Quelqu’un',v.p.slice(0,24))});
+ {let ver;db.ref('server/ver').on('value',s=>{const v=s.val();if(ver===undefined){ver=v;return}if(v!==ver){ver=v;try{save()}catch(e){}toast('🔄 Mise à jour du jeu !');chat('Serveur','Le jeu redémarre dans 3 secondes 🔄',1);setTimeout(()=>location.reload(),3000)}})}
  addEventListener('pagehide',()=>{try{NET.ref.remove()}catch(e){}})}catch(e){NET.db=null;netUI()}})();
 function netSend(dt,force){if(!NET.ref||!NET.ok||!P||!running)return;if(!force&&(NET.t-=dt)>0)return;NET.t=.12;
  const s={n:P.name,c:P.cls,l:P.lvl,x:Math.round(P.x),y:Math.round(P.y),hp:Math.round(Math.max(0,P.hp)),mx:P.max,d:P.dead?1:0,mid:NET.mid,msg:NET.msg,pt:TEAM.id,tm:NET.tm||0};
@@ -502,7 +503,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape
  keys[e.code]=true;const d=/^(Digit|Numpad)([1-4])$/.exec(e.code);if(d)skill(+d[2]-1);if(e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{keys={}});
 $('chatin').addEventListener('focus',()=>{keys={}});
-$('chatf').addEventListener('submit',e=>{e.preventDefault();const i=$('chatin'),t=clean(i.value).slice(0,80);i.value='';i.blur();if(!t||!P)return;
+$('chatf').addEventListener('submit',e=>{e.preventDefault();const i=$('chatin'),t=clean(i.value).slice(0,80);i.value='';i.blur();if(!t||!P)return;if(/^\/relancer\b/i.test(t)){const code=t.replace(/^\/relancer\s*/i,'');if(!NET.db||!NET.ok){chat('Serveur','Pas connecté au serveur',1);return}NET.db.ref('server').update({ver:Date.now(),k:code}).then(()=>chat('Serveur','✅ Tous les joueurs redémarrent !',1)).catch(()=>chat('Serveur','❌ Code secret faux',1));return}
  NET.mid++;NET.msg=t;NET.tm=NET.chan==='team'&&TEAM.id?1:0;P.say=t;P.sayT=6;chat((NET.tm?'[Équipe] ':'')+P.name+' (toi)',t,NET.tm?3:2);sfx('msg');if(!NET.ok||!(NET.tm?teamMates().length:NET.others.size))chat('Système',NET.tm?'Personne d’autre dans ton équipe pour l’instant 😊':'Personne d’autre n’est là pour lire, invite tes amis ! 😊',1);netSend(0,true)});
 $('bBag').addEventListener('click',()=>{sel=null;bag()});$('bMap').addEventListener('click',map);$('bTal').addEventListener('click',()=>talents());$('bSet').addEventListener('click',()=>settings());
 /* ---------- réglages ---------- */
