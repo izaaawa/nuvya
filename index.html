@@ -506,7 +506,7 @@ $('chatf').addEventListener('submit',e=>{e.preventDefault();const i=$('chatin'),
  NET.mid++;NET.msg=t;NET.tm=NET.chan==='team'&&TEAM.id?1:0;P.say=t;P.sayT=6;chat((NET.tm?'[Équipe] ':'')+P.name+' (toi)',t,NET.tm?3:2);sfx('msg');if(!NET.ok||!(NET.tm?teamMates().length:NET.others.size))chat('Système',NET.tm?'Personne d’autre dans ton équipe pour l’instant 😊':'Personne d’autre n’est là pour lire, invite tes amis ! 😊',1);netSend(0,true)});
 $('bBag').addEventListener('click',()=>{sel=null;bag()});$('bMap').addEventListener('click',map);$('bTal').addEventListener('click',()=>talents());$('bSet').addEventListener('click',()=>settings());
 /* ---------- réglages ---------- */
-const CFG=(()=>{const d={mus:.5,sfx:.7,mute:false,dmg:true};try{return Object.assign(d,JSON.parse(localStorage.getItem('nuvya_cfg'))||{})}catch(e){return d}})();
+const CFG=(()=>{const d={mus:.6,sfx:.6,mute:false,dmg:true};try{return Object.assign(d,JSON.parse(localStorage.getItem('nuvya_cfg'))||{})}catch(e){return d}})();
 function saveCfg(){try{localStorage.setItem('nuvya_cfg',JSON.stringify(CFG))}catch(e){}}
 /* ---------- sons doux (créés par le navigateur, aucun fichier) ---------- */
 const mtof=n=>440*2**((n-69)/12);
@@ -514,25 +514,33 @@ const ZMUS=[{r:60,s:[0,2,4,7,9],c:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],d:.35,b:
  {r:55,s:[0,3,5,7,10],c:[[0,3,7],[5,8,12],[-2,2,5]],d:.2,b:66},{r:62,s:[0,1,4,5,7,8],c:[[0,4,7],[1,5,8]],d:.3,b:84},{r:64,s:[0,2,4,7,9],c:[[0,4,7,11],[5,9,12]],d:.3,b:70},
  {r:65,s:[0,2,4,6,7,9,11],c:[[0,4,7],[2,6,9]],d:.45,b:90},{r:50,s:[0,3,5,6,7,10],c:[[0,3,7],[-2,1,5]],d:.25,b:76},{r:58,s:[0,2,3,5,7,9,10],c:[[0,3,7,10],[5,9,12]],d:.2,b:60},
  {r:67,s:[0,2,4,7,9],c:[[0,4,7,11],[5,9,12,16]],d:.4,b:76},{r:49,s:[0,1,3,7,8],c:[[0,3,7],[1,4,8]],d:.18,b:56}];
-const AU={ctx:null,zone:0,next:0,step:0,last:{},
+const BIRDS=[1,1,0,0,1,1,0,0,1,0];
+const AU={ctx:null,zone:0,next:0,step:0,last:{},bird:0,
  start(){try{if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const x=this.ctx=new A();
-  this.m=x.createGain();this.m.connect(x.destination);const cp=x.createDynamicsCompressor();cp.connect(this.m);
-  this.mg=x.createGain();this.sg=x.createGain();const dl=x.createDelay(1);dl.delayTime.value=.33;const fb=x.createGain();fb.gain.value=.35;const lp=x.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
-  dl.connect(lp);lp.connect(fb);fb.connect(dl);this.mg.connect(cp);this.mg.connect(dl);this.sg.connect(dl);dl.connect(cp);this.sg.connect(cp);
-  const nb=this.nb=x.createBuffer(1,x.sampleRate,x.sampleRate),dd=nb.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1;
-  this.vol();this.next=x.currentTime+.3;setInterval(()=>this.tick(),200)}catch(e){this.ctx=null}},
- vol(){if(!this.ctx)return;const t=this.ctx.currentTime;this.m.gain.setTargetAtTime(CFG.mute?0:1,t,.05);this.mg.gain.setTargetAtTime(CFG.mus*.55,t,.1);this.sg.gain.setTargetAtTime(CFG.sfx*.55,t,.05)},
+  this.m=x.createGain();this.m.connect(x.destination);const warm=x.createBiquadFilter();warm.type='lowpass';warm.frequency.value=4500;warm.connect(this.m);
+  this.mg=x.createGain();this.sg=x.createGain();this.mg.connect(warm);this.sg.connect(warm);
+  const dl=x.createDelay(1.5);dl.delayTime.value=.42;const fb=x.createGain();fb.gain.value=.22;const lp=x.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(warm);this.wet=dl;
+  const nb=this.nb=x.createBuffer(1,x.sampleRate*2,x.sampleRate),dd=nb.getChannelData(0);let b=0;for(let i=0;i<dd.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;dd[i]=b*3.5}
+  const wn=x.createBufferSource();wn.buffer=nb;wn.loop=true;const wf=x.createBiquadFilter();wf.type='lowpass';wf.frequency.value=450;const wg=x.createGain();wg.gain.value=.3;
+  const l1=x.createOscillator(),g1=x.createGain();l1.frequency.value=.07;g1.gain.value=220;l1.connect(g1);g1.connect(wf.frequency);l1.start();
+  const l2=x.createOscillator(),g2=x.createGain();l2.frequency.value=.045;g2.gain.value=.12;l2.connect(g2);g2.connect(wg.gain);l2.start();
+  wn.connect(wf);wf.connect(wg);wg.connect(this.mg);wn.start();
+  this.vol();this.next=x.currentTime+.3;this.bird=x.currentTime+2;setInterval(()=>this.tick(),200)}catch(e){this.ctx=null}},
+ vol(){if(!this.ctx)return;const t=this.ctx.currentTime;this.m.gain.setTargetAtTime(CFG.mute?0:1,t,.05);this.mg.gain.setTargetAtTime(CFG.mus*.5,t,.2);this.sg.gain.setTargetAtTime(CFG.sfx*.28,t,.05)},
  note(f,t,d,ty,v,dest){const x=this.ctx,o=x.createOscillator(),g=x.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.5,d*.25));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||this.mg);o.start(t);o.stop(t+d+.05)},
- swish(t,d,f,v){const x=this.ctx,s=x.createBufferSource(),bp=x.createBiquadFilter(),g=x.createGain();s.buffer=this.nb;bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f,t);bp.frequency.exponentialRampToValueAtTime(f*2.5,t+d);
+ swish(t,d,f,v){const x=this.ctx,s=x.createBufferSource(),bp=x.createBiquadFilter(),g=x.createGain();s.buffer=this.nb;bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f,t);bp.frequency.exponentialRampToValueAtTime(f*2,t+d);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp);bp.connect(g);g.connect(this.sg);s.start(t);s.stop(t+d+.05)},
- tick(){const x=this.ctx;if(!x||x.state!=='running'||CFG.mute||CFG.mus<=0){if(x)this.next=x.currentTime+.3;return}const Z=ZMUS[this.zone]||ZMUS[0],bt=60/Z.b;
-  while(this.next<x.currentTime+.7){const t=this.next,s=this.step++;
-   if(s%16===0){const ch=Z.c[(s/16|0)%Z.c.length];ch.forEach((n,i)=>{this.note(mtof(Z.r+n-12),t+i*.05,bt*17,'sine',.045);this.note(mtof(Z.r+n-12)*1.003,t+i*.05,bt*17,'sine',.02)})}
-   if(s%16===0)this.note(mtof(Z.r-24),t,bt*16,'sine',.05);
-   if(s%2===0&&R()<Z.d){const n=Z.s[ri(0,Z.s.length-1)]+12*ri(0,1);this.note(mtof(Z.r+n+12),t,2.2,'triangle',.03)}
-   this.next+=bt}},
- setZone(i){if(i===this.zone)return;this.zone=i;this.step=Math.ceil(this.step/16)*16}};
-function sfx(k){const x=AU.ctx;if(!x||x.state!=='running'||CFG.mute||CFG.sfx<=0)return;const t=x.currentTime;if(t-(AU.last[k]||0)<.07)return;AU.last[k]=t;
+ kal(f,t,v){const x=this.ctx,o=x.createOscillator(),g=x.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g);g.connect(this.mg);g.connect(this.wet);o.start(t);o.stop(t+1.9)},
+ chirp(t){const x=this.ctx,n=ri(2,5),base=2200+R()*1500;for(let i=0;i<n;i++){const o=x.createOscillator(),g=x.createGain(),s=t+i*(.09+R()*.05);o.type='sine';o.frequency.setValueAtTime(base*(1+R()*.12),s);o.frequency.exponentialRampToValueAtTime(base*(1.25+R()*.25),s+.07);
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.01,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.09);o.connect(g);g.connect(this.mg);g.connect(this.wet);o.start(s);o.stop(s+.12)}},
+ tick(){const x=this.ctx;if(!x||x.state!=='running'||CFG.mute||CFG.mus<=0){if(x){this.next=x.currentTime+.3;this.bird=x.currentTime+2}return}const Z=ZMUS[this.zone]||ZMUS[0],bt=120/Z.b;
+  while(this.next<x.currentTime+.8){const t=this.next,s=this.step++;
+   if(s%8===0){const ch=Z.c[(s/8|0)%Z.c.length];ch.forEach((n,i)=>this.note(mtof(Z.r+n-12),t+i*.3,bt*10,'sine',.016))}
+   if(R()<Z.d*.45){const n=Z.s[ri(0,Z.s.length-1)]+12*ri(0,1);this.kal(mtof(Z.r+n+12),t,.02)}
+   this.next+=bt}
+  if(BIRDS[this.zone]&&x.currentTime>this.bird){this.chirp(x.currentTime+.05);this.bird=x.currentTime+3+R()*7}},
+ setZone(i){if(i===this.zone)return;this.zone=i;this.step=Math.ceil(this.step/8)*8}};
+function sfx(k){const x=AU.ctx;if(!x||x.state!=='running'||CFG.mute||CFG.sfx<=0)return;const t=x.currentTime;if(t-(AU.last[k]||0)<(k==='hit'||k==='hurt'?.15:.07))return;AU.last[k]=t;
  const S=AU.sg,N=(f,d,ty,v,dt)=>AU.note(f,t+(dt||0),d,ty,v,S),W=(d,f,v,dt)=>AU.swish(t+(dt||0),d,f,v);
  switch(k){
  case 'hit':N(196,.14,'triangle',.22);N(98,.18,'sine',.25);break;
