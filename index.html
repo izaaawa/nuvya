@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Les Terres de Nuvya</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1a12"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nuvya">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: joyeux, aventure de conte, lisible pour un débutant
@@ -96,6 +97,8 @@ input:focus{outline:none;border-color:var(--gold)}
  <div class="cls" id="cls"></div>
  <button id="go" class="big">Jouer !</button>
  <button id="cont" class="big alt hide"></button>
+ <button id="inst" class="big alt hide">📱 Installer l'application</button>
+ <p id="insthelp" class="netst hide" style="margin:12px 0 0"></p>
  <div class="help"><b>Comment jouer</b><ul>
   <li>Clique (ou touche l'écran) par terre pour marcher. Les flèches ou Z Q S D marchent aussi.</li>
   <li>Clique sur un monstre : ton héros l'attaque tout seul.</li>
@@ -187,7 +190,7 @@ function buildWorld(){NZ=ZD.length;deco=[];patches=[];tufts=[];mons=[];chests=[]
   const nm=Math.round(Math.max(18,Math.min(60,24*n)));for(let k=0;k<nm;k++){const m={k:'m',kind:k%3,z:i};placeMon(m);mons.push(m)}
   const b={k:'m',boss:true,z:i};placeMon(b);mons.push(b);
   for(let k=0;k<4+Math.round(n*2);k++){const c={k:'c',world:true,z:i};placeChest(c);chests.push(c)}
-  BOTS.slice().sort(()=>R()-.5).slice(0,4).forEach((n2,j)=>{const lvl=ri(Q.a,Q.b),max=80+lvl*25,c=camp(i);bots.push({k:'b',z:i,name:n2,cls:ck[j%3],lvl,max,hp:max,x:c.x+(R()-.5)*200,y:c.y+(R()-.5)*200,tx:c.x,ty:c.y,tgt:null,cd:0,wt:R()*3,flee:false,face:1})})}
+  [].forEach((n2,j)=>{const lvl=ri(Q.a,Q.b),max=80+lvl*25,c=camp(i);bots.push({k:'b',z:i,name:n2,cls:ck[j%3],lvl,max,hp:max,x:c.x+(R()-.5)*200,y:c.y+(R()-.5)*200,tx:c.x,ty:c.y,tgt:null,cd:0,wt:R()*3,flee:false,face:1})})}
  projs=[];bombs=[];rings=[];bolts=[]}
 /* ---------- outils ---------- */
 function chat(who,msg,sys){const c=$('clog'),d=document.createElement('div'),b=document.createElement('b');if(sys===1)d.className='sys';else if(sys===2)d.className='real';b.textContent=who+' : ';d.append(b,document.createTextNode(msg));c.append(d);while(c.children.length>(W<700?3:6))c.firstChild.remove()}
@@ -487,8 +490,17 @@ function begin(s){P={name:clean(s.name).slice(0,14)||'Héros',cls:s.cls,x:CX,y:C
 $('go').addEventListener('click',()=>{if(sv&&CLASSES[sv.cls]&&!sure){sure=true;$('go').textContent='Sûr ? Ça efface '+sv.name+'. Clique encore pour confirmer';return}try{const o=localStorage.getItem('nuvya2');if(o)localStorage.setItem('nuvya2_copie',o)}catch(e){}begin({name:($('nm').value.trim()||'Héros'),cls:pick})});
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 netUI();
-window.__nv=()=>({P,mons,chests,zi,travel,camp,VX,VY,RIN,openChest,gainXP,bag,map,closeModal,skill,NET,onPeers});
+window.__nv=()=>({P,mons,chests,zi,travel,camp,VX,VY,RIN,openChest,gainXP,bag,map,closeModal,skill,NET});
 let last=performance.now(),errN=0;function loop(now){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.max(last,now);try{update(dt);draw()}catch(e){if(errN++<5)console.error(e)}}requestAnimationFrame(loop);
 }
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+{let dp=null;const b=document.getElementById('inst'),hp=document.getElementById('insthelp');
+const solo=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!solo)b.classList.remove('hide')});
+b.addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.classList.add('hide')});
+if(!solo&&/iPhone|iPad|iPod/.test(navigator.userAgent)){hp.textContent='📱 Pour installer : touche le bouton Partager, puis « Sur l’écran d’accueil ».';hp.classList.remove('hide')}
+addEventListener('appinstalled',()=>{b.classList.add('hide')})}
 </script>
 </body></html>
