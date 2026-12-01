@@ -603,11 +603,11 @@ function shoot(src,m,dmg,col,size,sp,slow,fx){if(src===P){const ty=m.y-(m.r||14)
 let slashes=[];
 function projHit(p){if(p.slow&&p.m.k!=='r')p.m.slow=3;if(p.fx&&p.m.k!=='r')stFx(p.m,p.fx,p.dmg);dmgMon(p.m,p.dmg,p.src);if(p.sp){rings.push({x:p.m.x,y:p.m.y,r:70,t:.3,col:p.col});for(const o of mons)if(!o.dead&&o!==p.m&&Math.hypot(o.x-p.m.x,o.y-p.m.y)<70+o.r)dmgMon(o,p.dmg*p.sp,p.src)}burst(p.x,p.y,p.col,6)}
 /* attaque de mêlée en 3 temps : préparation, coup (zone réelle devant soi), récupération */
-function atkUpd(dt){const A=P.atk;A.t+=dt;if(A.t>=A.wu&&A.n>0){A.n--;A.wu+=.16;let any=0;const inArc=o=>{const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.r||14);if(d>A.reach)return false;if(d<10)return true;let da=Math.atan2(o.y-P.y,o.x-P.x)-A.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<A.arc};
+function atkUpd(dt){const A=P.mel;A.t+=dt;if(A.t>=A.wu&&A.n>0){A.n--;A.wu+=.16;let any=0;const inArc=o=>{const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.r||14);if(d>A.reach)return false;if(d<10)return true;let da=Math.atan2(o.y-P.y,o.x-P.x)-A.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<A.arc};
   for(const o of mons.slice())if(!o.dead&&Math.abs(o.x-P.x)<A.reach+90&&inArc(o)){dmgMon(o,o===A.m||!any?A.dmg:A.dmg*(A.S.cl||.35),P);any=1}
   for(const o of NET.others.values())if(pvpOk(o)&&inArc(o)){hitPlayer(o,A.dmg);any=1}
   slashes.push({x:P.x,y:P.y-18,a:A.a,r:A.reach+10,arc:A.arc,t:.22,hit:any});if(!any)float(P.x+Math.cos(A.a)*34,P.y-52,'Raté','#cfcfcf');if(A.n>0)swing()}
- if(A.n<=0&&A.t>=A.wu)P.atk=null}
+ if(A.n<=0&&A.t>=A.wu)P.mel=null}
 /* ruée : un vrai déplacement rapide, avec une distance maximale (plus de téléportation) */
 function dashTo(m,maxD,then){const d=dist(P,m),L=Math.max(0,d-(m.r||14)-16);if(L>maxD){float(P.x,P.y-60,'Trop loin','#ddd');return false}const a=Math.atan2(m.y-P.y,m.x-P.x);let ex=P.x,ey=P.y;for(let q=10;q<=L;q+=10){const x=P.x+Math.cos(a)*q,y=P.y+Math.sin(a)*q;if(!walkable(x,y))break;ex=x;ey=y}P.ds={x0:P.x,y0:P.y,x1:ex,y1:ey,t:0,d:.07+L/1500,then};P.tx=null;P.face=m.x<P.x?-1:1;return true}
 function skill(i){if(!running||paused||!P||P.dead)return;const id=i===3?'potion':P.slot[i],W=POW[id]||{},wu=i===3||P.aboard||P.emb?0:({ward:0,buff:0,blink:0,dash:.08,multi:.18,drain:.2,nova:.22,chain:.22,beam:.28,zone:.3}[W.g]??.22);if(!wu){skillDo(i);return}if(P.cast||P.cd[i]>0)return;if(P.mp<cost(id)){float(P.x,P.y-60,'Pas assez de magie','#7cc0ff');return}P.cast={i,t:0,wu};sfx('click')}
@@ -633,7 +633,7 @@ function updPlayer(dt){const c=CLASSES[P.cls],spd=c.spd*(sty().sp||1)*(1+cb('spd
  zi=zoneAt(P.x,P.y);Z=ZD[zi];P.mp=Math.min(P.mmax,P.mp+dt*P.mmax*.035*(1+.2*tk('sag'))*(1+cb('mpr')+(P.mp<P.mmax*.25?cb('mlr'):0)));P.hp=Math.min(P.max,P.hp+dt*P.max*.006*(1+.2*tk('end'))*(1+cb('hpr')+(time-(P.hurtT===undefined?-9:P.hurtT)>5?cb('ooc'):0)));
  if(Math.hypot(P.x-camp(zi).x,P.y-camp(zi).y)<110&&(P.hp<P.max||P.mp<P.mmax)){P.hp=Math.min(P.max,P.hp+P.max*.2*dt);P.mp=Math.min(P.mmax,P.mp+P.mmax*.2*dt);if((fountT-=dt)<0){fountT=.4;burst(P.x,P.y-20,'#8fe3ff',3)}}
  const kx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),ky=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
- const ox=P.x,oy=P.y;if(P.atk)atkUpd(dt);if(P.cast&&(P.cast.t+=dt)>=P.cast.wu){const ci=P.cast.i;P.cast=null;skillDo(ci)}if(P.emb)boardAnim(dt);else if(P.aboard)sail(dt,kx,ky);
+ const ox=P.x,oy=P.y;if(typeof P.atk!=='number'||!isFinite(P.atk))stats(P);if(P.mel)atkUpd(dt);if(P.cast&&(P.cast.t+=dt)>=P.cast.wu){const ci=P.cast.i;P.cast=null;skillDo(ci)}if(P.emb)boardAnim(dt);else if(P.aboard)sail(dt,kx,ky);
  else if(P.ds){const D=P.ds;D.t+=dt;const q=Math.min(1,D.t/D.d);P.x=D.x0+(D.x1-D.x0)*q;P.y=D.y0+(D.y1-D.y0)*q;P.mv=true;parts.push({x:P.x,y:P.y-18,vx:0,vy:0,t:.25,col:'#ffffff'});if(q>=1){P.ds=null;D.then()}}
  else if(kx||ky){P.tx=null;P.target=null;moveTo(P,P.x+kx*60,P.y+ky*60,spd,dt)}
  else if(P.target){const m=P.target;if(m.dead)P.target=null;else{const S=sty(),rg=S.ml?52:c.range*(S.rg||1)*(1+cb('rng')),d=dist(P,m);if(d>rg+m.r)moveTo(P,m.x,m.y,spd,dt);else{P.mv=false;P.face=m.x<P.x?-1:1;if(P.cd[4]<=0&&!P.blk){P.cd[4]=c.as*(S.as||1)/(1+cb('as'));basic(m,S,rg)}}}}
@@ -2085,7 +2085,7 @@ function basic(m,S,rg){const c=CLASSES[P.cls],dmg=atkNow()*(S.dm||1)*(.85+R()*.3
   if(S.mu&&m.k!=='r')for(const o of near(m.x,m.y,170,m).slice(0,S.mu-1))shoot(P,o,dmg,col,4);
   if(S.pet)projs.push({x:P.x-P.face*22,y:P.y-52,m,dmg:dmg*S.pet,col:'#b9f0ff',size:3,src:P});
   if(S.tr&&time-(P.trT===undefined?-9:P.trT)>(S.trc||5)){P.trT=time;area(m.x,m.y,90,dmg*1.6,true);rings.push({x:m.x,y:m.y,r:90,t:.5,col:'#c9a35a'});sfx('pop')}}
- else{const iv=c.as*(S.as||1);swing();P.atk={t:0,wu:Math.min(.34,Math.max(.1,iv*.28)),a:Math.atan2(m.y-P.y,m.x-P.x),reach:rg+(S.cl?28:12),arc:S.cl?1.2:S.x2?.85:.62,dmg,S,n:S.x2?2:1,m}}}
+ else{const iv=c.as*(S.as||1);swing();P.mel={t:0,wu:Math.min(.34,Math.max(.1,iv*.28)),a:Math.atan2(m.y-P.y,m.x-P.x),reach:rg+(S.cl?28:12),arc:S.cl?1.2:S.x2?.85:.62,dmg,S,n:S.x2?2:1,m}}}
 const CPOW={guerrier:['frappe','bouclier','rage'],mage:['feu','glace','meteore'],rodeuse:['fleches','eclair','vampire']};
 function pvpOk(o){return !!(P&&o&&(o.cv??-1)===(P.cv??-1)&&!o.ab&&!P.aboard&&CFG.pvp!==false&&o.pv&&!o.dead&&!(TEAM.id&&o.pt===TEAM.id)&&!inCamp(o)&&!inCamp(P))}
 function hitPlayer(o,dmg){if(!NET.db||!NET.ok||!pvpOk(o))return;const crit=R()<.12+.02*tk('ber')+.01*tk('cha'),d=Math.max(1,Math.round(dmg*(crit?1.6:1)*.7));sfx(crit?'crit':'hit');
