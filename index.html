@@ -680,7 +680,8 @@ const BOSSX=[{t:'le Glouton Couronné',it:'Couronne du Glouton',lore:'Il a aval�
  {t:'la Reine Engloutie',it:'Trident des Abysses',lore:'Chaque marée monte un peu plus haut depuis qu’elle s’est réveillée.'},
  {t:'le Roi Enchaîné',it:'Cuirasse du Roi Enchaîné',lore:'Enchaîné au trône d’un royaume tombé du ciel, il attend celui qui brisera ses chaînes.'},
  {t:'aux Mille Visages',it:'Lame du Pèlerin',lore:'Il était là avant la chute. Il sera là après.'}];
-let BCUR=null,BSEEN='',bossEl=null,bossIn=null,QK=0;
+let BCUR=null,BSEEN='',bossEl=null,bossIn=null,QK=0,mwaves=[];
+const BSP=[['wave','rain'],['wave','ring'],['rain','ring'],['rain','wave'],['wave','rain'],['ring','rain'],['rain','ring'],['wave','ring'],['rain','wave'],['ring','wave']],BSN=[['Vague de gelée','Pluie gluante'],['Hurlement','Crocs d’ombre'],['Racines','Spores'],['Pluie de roches','Séisme'],['Souffle glacé','Stalactites'],['Poussière d’étoiles','Épines'],['Météores','Braises'],['Raz-de-marée','Écailles'],['Foudre','Chaînes'],['Mille visages','Néant']];
 const quake=n=>{if(CFG.shake!==false)QK=Math.max(QK,n)},bPhase=m=>m.hp>m.max*.66?1:m.hp>m.max*.33?2:3;
 function bossDom(){if(bossEl)return;bossEl=h('div',{id:'bossbar'},h('div',{class:'bn'},h('b'),h('i')),h('div',{class:'bb'},h('i'),h('s',{style:'left:33%'}),h('s',{style:'left:66%'})),h('small'));bossIn=h('div',{id:'bintro'},h('b'),h('i'),h('small'));$('ui').append(bossEl,bossIn)}
 function bossIntro(m){bossDom();const X=BOSSX[m.z];bossIn.children[0].textContent=m.name;bossIn.children[1].textContent=X.t;bossIn.children[2].textContent=X.lore;bossIn.classList.add('on');clearTimeout(bossIn._t);bossIn._t=setTimeout(()=>bossIn.classList.remove('on'),4600);sfx('boss');quake(5);rings.push({x:m.x,y:m.y,r:220,t:.7,col:m.col});chat('Légende',m.name+', '+X.t+'. '+X.lore,1)}
@@ -688,7 +689,7 @@ function bossUpd(){let b=null,bd=640;const here=P&&running&&!P.dead&&P.cv==null&
  for(const m of mons){if(!m.boss||m.cave)continue;if(m.dead){if(m.dT>time&&time>(m.dFx||0)){m.dFx=time+.11;burst(m.x+(R()-.5)*m.r*2.4,m.y-R()*m.r*2.2,R()<.5?'#fff':m.col,8)}continue}if(here&&m.z===zi){const d=dist(P,m);if(d<bd){bd=d;b=m}}}
  if(b){if(b.bp===undefined||b.sb===undefined){b.bp=1;b.sb=b.spd}if(b.hp>=b.max&&b.bp>1){b.bp=1;b.spd=b.sb}const ph=bPhase(b);
   if(ph>b.bp){b.bp=ph;b.spd=b.sb*(ph===2?1.15:1.32);rings.push({x:b.x,y:b.y,r:200,t:.6,col:'#fff'},{x:b.x,y:b.y,r:130,t:.45,col:b.col});burst(b.x,b.y-b.r,b.col,40);sfx('boss');quake(8);toast(ph===2?b.name+' se déchaîne':b.name+' entre en rage');
-   if(ph===3&&b.sp&&!b.sp.at.includes('nova'))b.sp.at.push('nova');if(!b.rc&&b.tgt)monSummon(b)}}
+   if(b.sp){const sx=BSP[b.z];if(!b.sp.at.includes(sx[0]))b.sp.at.push(sx[0]);if(ph===3&&!b.sp.at.includes(sx[1]))b.sp.at.push(sx[1])}if(ph===3&&b.sp&&!b.sp.at.includes('nova'))b.sp.at.push('nova');if(!b.rc&&b.tgt)monSummon(b)}}
  if(b!==BCUR){BCUR=b;if(bossEl)bossEl.classList.remove('on');if(b){const k=b.id+'_'+b.g;if(BSEEN!==k){BSEEN=k;bossIntro(b)}}}
  if(!b)return;bossDom();if(!bossEl.classList.contains('on')){bossEl.classList.add('on');bossEl.children[0].children[0].textContent=b.name;bossEl.children[0].children[1].textContent=BOSSX[b.z].t;bossEl._w=-1}
  const w=Math.max(0,Math.round(b.hp/b.max*1000)/10);if(bossEl._w!==w||bossEl._p!==b.bp){bossEl._w=w;bossEl._p=b.bp;bossEl.children[1].children[0].style.width=w+'%';bossEl.children[2].textContent='Phase '+(b.bp||1)+' sur 3 · niveau '+b.lvl}}
@@ -807,7 +808,8 @@ const AT={bite:{k:'melee',wu:.42,rc:.5,cd:1.1,dm:1,rg:[0,36]},claw:{k:'melee',wu
  charge:{k:'charge',wu:.7,rc:.9,cd:4,dm:1.5,rg:[110,330],w:2},dive:{k:'charge',wu:.5,rc:.7,cd:3.4,dm:1.2,rg:[110,300],w:1.5},thrust:{k:'charge',wu:.45,rc:.6,cd:2.6,dm:1.2,rg:[60,170],w:1.4,len:.25},
  leap:{k:'leap',wu:.45,rc:.7,cd:3.2,dm:1.3,rg:[70,230],rad:58,w:1.5},burrow:{k:'leap',wu:.7,rc:.9,cd:3.6,dm:1.5,rg:[60,300],rad:66,w:1.8,bur:1},
  shot:{k:'shot',wu:.5,rc:.5,cd:2,dm:.85,rg:[90,330],w:.7},shard:{k:'shot',wu:.4,rc:.4,cd:1.5,dm:.7,rg:[90,340],w:.6,sp:380},web:{k:'shot',wu:.5,rc:.5,cd:3,dm:.5,rg:[90,300],fx:'slow',w:.5,cl:'#f2f2f2'},spit:{k:'shot',wu:.5,rc:.6,cd:2.4,dm:.8,rg:[60,310],fx:'psn',w:.7,cl:'#9fd86a'},tongue:{k:'shot',wu:.35,rc:.5,cd:2,dm:.9,rg:[50,170],sp:520,w:.9,cl:'#e87a8a'},beam:{k:'shot',wu:.8,rc:.7,cd:3,dm:1.5,rg:[90,380],sp:640,w:1.4},
- zone:{k:'zone',wu:.6,rc:.6,cd:3.6,dm:1.3,rg:[50,320],rad:70,dl:.9,w:1.5},breath:{k:'zone',wu:.5,rc:.8,cd:3.2,dm:1.2,rg:[30,150],rad:80,dl:.45,w:1.5},summon:{k:'summon',wu:1,rc:.8,cd:10,rg:[0,420]}};for(const k in AT)AT[k].id=k;
+ zone:{k:'zone',wu:.6,rc:.6,cd:3.6,dm:1.3,rg:[50,320],rad:70,dl:.9,w:1.5},breath:{k:'zone',wu:.5,rc:.8,cd:3.2,dm:1.2,rg:[30,150],rad:80,dl:.45,w:1.5},summon:{k:'summon',wu:1,rc:.8,cd:10,rg:[0,420]},
+ rain:{k:'rain',wu:.9,rc:.9,cd:7.5,dm:1.15,rg:[0,520],rad:60,dl:1,n:6,w:1.6},ring:{k:'ring',wu:.85,rc:.8,cd:6.5,dm:.8,rg:[0,480],n:14,sp:225,w:.8},wave:{k:'wave',wu:1,rc:.9,cd:8.5,dm:1.1,rg:[0,430],w:1.7}};for(const k in AT)AT[k].id=k;
 const SP={};
 for(const [id,n,c,r2,hh,spd,hpM,atM,ai,at,wk,rs,dr,vf,sil,fl] of [
  ['slime','Gluant','#7ad86a',15,28,50,1,1,'chase',['bite'],'feu','nature','Gelée',[180,'sine'],{b:['b',17,13,13],hd:['e'],mv:'hop'}],
@@ -855,15 +857,35 @@ for(const [id,n,c,r2,hh,spd,hpM,atM,ai,at,wk,rs,dr,vf,sil,fl] of [
  ['bat','Chauve-souris','#4a3a4a',11,42,125,.5,.8,'pack',['claw','dive'],'lumiere',0,'Aile de chauve-souris',[1900,'square'],{b:['e',7,7,26],hd:['r',5,5,-29],hn:6,wg:1,mv:'fly'},'d'],
  ['paras','Champignon parasite','#8a5aa0',17,40,0,1.2,1,'summ',['summon','zone'],'feu','nature','Spore parasite',[260,'sine'],{b:['cap',16,11,13],hd:['e'],ex:'t',mv:'still',sm:'sporel'}],
  ['sporel','Sporule','#b08ac0',9,20,95,.3,.6,'chase',['claw'],'feu',0,0,[900,'sine'],{b:['cap',8,6,7],lg:[2,4],hd:['e'],mv:'hop'}],
- ['lurker','Rampant des profondeurs','#3a4a4a',21,36,85,1.4,1.3,'ambush',['leap','claw','slam'],'lumiere','ombre','Griffe abyssale',[100,'sawtooth'],{b:['seg',18,9,11],lg:[6,10],hd:['m'],ex:'k',mv:'bug'}]])
+ ['lurker','Rampant des profondeurs','#3a4a4a',21,36,85,1.4,1.3,'ambush',['leap','claw','slam'],'lumiere','ombre','Griffe abyssale',[100,'sawtooth'],{b:['seg',18,9,11],lg:[6,10],hd:['m'],ex:'k',mv:'bug'}],
+ ['boar','Sanglier des plaines','#7a5a44',19,34,100,1.3,1.1,'charger',['charge','bite'],'feu',0,'Défense de sanglier',[130,'sawtooth'],{b:['e',18,11,15],lg:[4,9],hd:['s',8,18,-19],hn:5,tl:1,mv:'quad'}],
+ ['crow','Corbeau voleur','#2e2a3a',12,40,125,.6,.85,'charger',['dive','claw'],'foudre',0,'Plume noire',[1400,'square'],{b:['e',9,7,24],hd:['k',5,10,-27],wg:2,tl:4,mv:'fly'},'d'],
+ ['bear','Ours des murmures','#5a4636',24,46,80,1.8,1.3,'chase',['claw','slam','bite'],'feu','nature','Griffe d’ours',[90,'sawtooth'],{b:['e',21,15,20],lg:[4,10],hd:['s',10,20,-30],mv:'quad'}],
+ ['owl','Hibou des ombres','#6a5a7a',14,44,110,.8,1.05,'charger',['dive','claw'],'lumiere','ombre','Plume de hibou',[520,'sine'],{b:['e',11,10,26],hd:['k',7,6,-36],wg:2,mv:'fly'},'d'],
+ ['leech','Sangsue géante','#5a3a4a',15,22,60,1.1,1,'chase',['drain','bite'],'feu','nature','Ventouse',[210,'sawtooth'],{b:['seg',15,7,8],hd:['m'],mv:'slither'}],
+ ['bogw','Sorcière des vases','#4a6a5a',17,60,70,.9,1.25,'ranged',['spit','zone','summon'],'feu','nature','Racine tordue',[260,'triangle'],{b:['robe',11,22,26],hd:['h',8,0,-50],ex:'l',mv:'float',sm:'toad'},'g'],
+ ['vultur','Vautour des dunes','#8a6a4a',16,50,115,.9,1.1,'charger',['dive','claw'],'glace',0,'Serre de vautour',[700,'sawtooth'],{b:['e',12,9,28],hd:['k',6,13,-36],wg:1,tl:4,mv:'fly'},'d'],
+ ['mummy','Momie oubliée','#c9b88a',18,62,60,1.4,1.2,'chase',['sweep','snap'],'feu','ombre','Bandelette',[120,'triangle'],{b:['hum',11,20,24],lg:[2,9],hd:['r',8,1,-50],ex:'c',mv:'biped'}],
+ ['yeti','Yéti des neiges','#e8eef4',23,60,75,1.7,1.3,'chase',['slam','claw'],'feu','glace','Fourrure blanche',[100,'triangle'],{b:['hum',15,22,26],lg:[2,10],hd:['r',10,2,-54],hn:2,mv:'biped'}],
+ ['icewolf','Loup des cimes','#bcd0e0',18,38,110,1,1.1,'pack',['bite','leap'],'feu','glace','Croc givré',[170,'sawtooth'],{b:['e',17,10,16],lg:[4,12],hd:['s',8,17,-24],hn:6,tl:2,mv:'quad'}],
+ ['unic','Élan d’argent','#f4e8ff',19,48,115,1.1,1.2,'charger',['charge','thrust'],'ombre','lumiere','Bois d’argent',[900,'sine'],{b:['e',17,10,18],lg:[4,13],hd:['s',8,18,-30],hn:3,tl:2,mv:'quad'}],
+ ['pixie','Lutin farceur','#9ae86a',12,36,120,.6,.9,'ranged',['shard','web'],'feu','nature','Poussière de lutin',[1700,'sine'],{b:['hum',6,10,20],lg:[2,6],hd:['r',6,0,-34],wg:3,mv:'fly'},'dg'],
+ ['hound','Molosse de braise','#8a3a2a',19,40,115,1.1,1.2,'pack',['bite','leap','breath'],'glace','feu','Croc brûlant',[140,'sawtooth'],{b:['e',18,11,17],lg:[4,12],hd:['s',9,18,-25],ex:'f',tl:2,mv:'quad'}],
+ ['ashw','Spectre de cendre','#6a5a55',17,60,85,.9,1.25,'ranged',['shot','zone'],'glace','feu','Cendre vive',[300,'sine'],{b:['robe',11,22,26],hd:['h',8,0,-50],ex:'f',mv:'float'},'g'],
+ ['drown','Marin noyé','#5a7a7a',18,62,70,1.3,1.2,'chase',['sweep','snap'],'foudre','glace','Pièce rouillée',[110,'triangle'],{b:['hum',11,20,24],lg:[2,9],hd:['r',8,1,-50],ex:'t',mv:'biped'}],
+ ['urchin','Oursin roulant','#3a3050',16,28,90,1.2,1.1,'charger',['charge','sting'],'foudre',0,'Piquant',[800,'square'],{b:['e',14,13,14],hd:['e'],ex:'k',mv:'hop'},'s'],
+ ['garg','Gargouille','#8a8f98',19,54,100,1.4,1.2,'charger',['dive','claw','slam'],'foudre','lumiere','Éclat de gargouille',[240,'square'],{b:['hum',11,16,26],lg:[2,8],hd:['r',8,3,-48],hn:2,wg:1,tl:3,mv:'fly'},'s'],
+ ['herald','Héraut déchu','#d8c890',18,64,85,1.2,1.3,'ranged',['beam','sweep'],'ombre','lumiere','Plume dorée',[660,'sine'],{b:['robe',11,22,28],hd:['r',8,0,-54],wg:2,mv:'float'},'g'],
+ ['voidw','Ver du néant','#4a2a6a',20,52,70,1.5,1.3,'ambush',['burrow','bite'],'lumiere','ombre','Anneau du néant',[70,'sawtooth'],{b:['arc',9,30,0],hd:['m'],ex:'k',mv:'still'}],
+ ['husk','Carcasse errante','#3a3440',18,62,75,1.4,1.25,'chase',['sweep','drain'],'lumiere','ombre','Os noirci',[95,'triangle'],{b:['hum',11,20,24],lg:[2,9],hd:['h',8,1,-50],ex:'k',mv:'biped'}]])
  SP[id]={id,n,c,r:r2,h:hh,spd,hpM,atM,ai,at,wk,rs,dr,vf,sil,dg:(fl||'').includes('d'),mg:(fl||'').includes('g'),shell:(fl||'').includes('s'),sm:sil.sm};
 for(const [id,n,c,r2,hh,spd,hpM,atM,ai,at,wk] of [['bw','Bandit','#8a4a3a',15,46,82,1.15,1,'chase',['claw','snap'],'feu'],['ba','Archer bandit','#5a6b3a',14,46,76,.8,.95,'ranged',['shot'],'foudre'],['bs','Éclaireur bandit','#7a6a4a',13,44,122,.7,.85,'chase',['thrust','claw'],'glace'],['bn','Assassin','#34343f',14,46,112,.8,1.12,'ambush',['leap','claw'],'lumiere'],['bg','Garde lourd','#6b6f78',19,56,50,2.4,1.2,'chase',['slam','sweep'],'foudre'],['bc','Chef bandit','#a8342c',18,56,80,4.5,1.35,'multi',['sweep','thrust','shot'],'ombre']])
  SP[id]={id,n,c,r:r2,h:hh,spd,hpM,atM,ai,at,wk,rs:0,dr:'Bourse volée',vf:[id==='bg'||id==='bc'?120:210,'sawtooth'],sil:{},dg:false,mg:false,shell:false,sm:null};
 let BCAMP=[];
-const BEST=[['slime','hare','shroom','bee'],['wolf','spider','ent','plant'],['toad','wisp','turtle','mosq'],['scorp','worm','cobra','statue'],['troll','griffon','crystal','ram'],['fairy','stag','moth','dryad'],['salam','demon','golem','drake'],['jelly','triton','eel','crab'],['harpy','cloud','knight','pegas'],['eye','stalker','maw','wraith']],BOSS=['slime','wolf','toad','statue','troll','stag','drake','triton','knight','eye'],CAVE=['bat','paras','lurker'];
+const BEST=[['slime','hare','shroom','bee','boar','crow'],['wolf','spider','ent','plant','bear','owl'],['toad','wisp','turtle','mosq','leech','bogw'],['scorp','worm','cobra','statue','vultur','mummy'],['troll','griffon','crystal','ram','yeti','icewolf'],['fairy','stag','moth','dryad','unic','pixie'],['salam','demon','golem','drake','hound','ashw'],['jelly','triton','eel','crab','drown','urchin'],['harpy','cloud','knight','pegas','garg','herald'],['eye','stalker','maw','wraith','voidw','husk']],BOSS=['slime','wolf','toad','statue','troll','stag','drake','triton','knight','eye'],CAVE=['bat','paras','lurker'];
 function spSet(m,id){const S0=SP[id];m.sp=m.boss||m.mb?Object.assign({},S0,{ai:'multi',at:[...new Set(S0.at.filter(a=>a!=='summon').concat(['slam','leap','shot']))]}):S0;m.name=m.boss?ZD[m.z].boss[1]:m.mb?'Gardien de la grotte':m.hb?'Gardien des ruines':S0.n+(m.dz?' féroce':'');
  const k=m.boss?1.8:m.mb?1.6:m.hb?1.5:m.dz?1.1:1;m.r=S0.r*k;m.col=m.dz?shade(S0.c,-.25):S0.c;m.col2=shade(m.col,-.4);m.col3=shade(m.col,.25);m.spd=S0.spd*(m.boss?.9:1);m.hp=m.max=Math.round(m.hp*S0.hpM);m.atk*=S0.atM;m.aggro=S0.ai==='ambush'?125:m.boss?240:m.aggro;m.hid=S0.ai==='ambush'&&!m.boss&&!m.mb;m.acd={};m.at=null;m.kids=null;m.jz=0;m.ds=null}
-function spApply(m){if(m.dummy)return;spSet(m,m.bd?'b'+m.bd:m.boss?BOSS[m.z]:m.mb?'lurker':m.hb?'statue':m.cave?CAVE[m.kind%3]:BEST[m.z][m.kd===undefined?(m.kd=Math.floor(WR()*4)):m.kd])}
+function spApply(m){if(m.dummy)return;spSet(m,m.bd?'b'+m.bd:m.boss?BOSS[m.z]:m.mb?'lurker':m.hb?'statue':m.cave?CAVE[m.kind%3]:BEST[m.z][m.kd===undefined?(m.kd=Math.floor(WR()*BEST[m.z].length)):m.kd])}
 function msfx(v){if(!v)return;const x=AU.ctx;if(!x||x.state!=='running'||CFG.mute||CFG.sfx<=0)return;const t=x.currentTime;if(t-(AU.last.ms||0)<.3)return;AU.last.ms=t;try{const ty=v[1]==='sine'?'sine':'triangle',f=Math.min(520,v[0]);AU.note(f,t,.16,ty,.085,AU.mv||AU.sg);AU.note(f*.74,t+.07,.2,ty,.07,AU.mv||AU.sg)}catch(e){}}
 function spMul(m){const S=m.sp;if(!S)return 1;let k=1;if(S.wk===P.pw)k*=1.3;else if(S.rs===P.pw)k*=.7;if(S.shell){if(m.at&&m.at.ph===2)k*=1.25;else{k*=.55;if(R()<.2)float(m.x,m.y-m.r*2-20,'Carapace : frappe après son attaque','#cfc9e2')}}return k}
 function spDodge(m){const S=m.sp;m.hid=false;if(!S||!S.dg||m.at||m.stn>0||time<(m.dgT||0)||R()>.4)return;m.dgT=time+1.7;const a=Math.atan2(m.y-P.y,m.x-P.x)+(R()<.5?1.35:-1.35);m.ds={t:.2,vx:Math.cos(a)*340,vy:Math.sin(a)*340}}
@@ -880,6 +902,9 @@ function monAtk(m,dt){const A=m.at,a=A.d,T=A.T!==undefined?A.T:m.tgt,H=P&&!P.dea
   else if(k==='charge'){A.dir=Math.atan2(A.ay-m.y,A.ax-m.x);A.hit=0}
   else if(k==='leap'){A.sx=m.x;A.sy=m.y}
   else if(k==='shot'){const d=Math.hypot(A.ax-m.x,A.ay-20-(m.y-m.r))||1,sp2=a.sp||300;mproj.push({x:m.x,y:m.y-m.r,vx:(A.ax-m.x)/d*sp2,vy:(A.ay-20-(m.y-m.r))/d*sp2,m,a,t:1.5,col:a.cl||m.col});A.ph=2}
+  else if(k==='rain'){for(let i=0;i<a.n;i++){const an=i*2.399+A.ax*.01,q=i?64+(i*47)%130:0,dl=a.dl+i*.13;mzones.push({x:A.ax+Math.cos(an)*q,y:A.ay+Math.sin(an)*q*.7,r:a.rad,t:dl,d:dl,m,a,col:m.col})}A.ph=2}
+  else if(k==='ring'){for(let i=0;i<a.n;i++){const an=i/a.n*6.2832+A.ax*.013;mproj.push({x:m.x,y:m.y-m.r*.6,vx:Math.cos(an)*a.sp,vy:Math.sin(an)*a.sp*.8,m,a,t:1.9,col:m.col})}rings.push({x:m.x,y:m.y,r:90,t:.4,col:m.col});A.ph=2}
+  else if(k==='wave'){mwaves.push({x:m.x,y:m.y,r:m.r,m,a,hit:0,col:m.col});if(P&&dist(m,P)<600)quake(6);A.ph=2}
   else if(k==='zone'){mzones.push({x:A.ax,y:A.ay,r:a.rad,t:a.dl,d:a.dl,m,a,col:m.col});A.ph=2}
   else{if(k==='summon'&&!m.rc)monSummon(m);rings.push({x:m.x,y:m.y,r:60,t:.4,col:m.col});A.ph=2}return}
  if(A.ph===1){if(a.k==='charge'){m.x+=Math.cos(A.dir)*560*dt;m.y+=Math.sin(A.dir)*560*dt;m.mv=true;if(!A.hit&&H&&dist(m,H)<m.r+24){A.hit=1;monHitP(m,a)}if(A.t>=(a.len||.45)){A.ph=2;A.t=0}}
@@ -901,7 +926,7 @@ function updMon(m,dt){if(m.dummy){if(m.hp<m.max){m.hitT=time+.15;m.hp=m.max}m.tg
  else if(ai==='charger'&&d<125&&Math.max(m.acd.charge||0,m.acd.dive||0)<=time+.7)away();
  else if(ai==='pack'){const a=m.fa||(m.fa=R()*6.28);if(d>m.r+26)moveTo(m,T.x+Math.cos(a)*30,T.y+Math.sin(a)*22,sp,dt);else m.mv=false}
  else if(d>m.r+24)moveTo(m,T.x,T.y,sp,dt);else m.mv=false}
-function drawTele(m){const A=m.at;if(!A||A.ph!==0)return;const a=A.d,p=Math.min(1,A.t/a.wu),al=.15+.4*p,x=m.x,y=m.y,rc='rgba(255,70,50,';cx.lineCap='round';
+function drawTele(m){const A=m.at;if(!A||A.ph!==0)return;const a=A.d,p=Math.min(1,A.t/a.wu),al=.15+.4*p,x=m.x,y=m.y,rc='rgba(255,70,50,';cx.lineCap='round';if(m.boss&&!m.cave&&BSP[m.z]){const i=BSP[m.z].indexOf(a.id);if(i>=0)label(BSN[m.z][i]+' !',x,y-m.r*2.5-34,'#ffd9a8',15)}
  if(a.k==='melee'){const an=Math.atan2(A.ay-y,A.ax-x);cx.strokeStyle=rc+(al+.2)+')';cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y,m.r+(a.rch||40),(m.r+(a.rch||40))*.55,0,an-.8,an+.8);cx.stroke()}
  else if(a.k==='heavy'){const rad=a.rad*m.r/m.sp.r;ell(x,y,rad,rad*.6,rc+al*.6+')');cx.strokeStyle=rc+'.8)';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(x,y,rad*p,rad*.6*p,0,0,7);cx.stroke()}
  else if(a.k==='charge'){const an=Math.atan2(A.ay-y,A.ax-x),L=560*(a.len||.45);cx.strokeStyle=rc+al*.7+')';cx.lineWidth=m.r*1.6;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+Math.cos(an)*L,y+Math.sin(an)*L);cx.stroke()}
@@ -913,6 +938,7 @@ function monFxUpd(dt){if(!P||!running)return;staUpd(dt);if(P.gd===undefined)P.gd
  if(P.psn&&P.psn.t>0&&!P.dead){P.psn.t-=dt;if((P.psn.a-=dt)<=0){P.psn.a=.6;const d=Math.max(1,Math.round(P.psn.d));P.hp-=d;float(P.x,P.y-50,'-'+d,'#8fd86a');if(P.hp<=0)die()}}
  mproj=mproj.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if((p.t-=dt)<=0)return false;if(!P.dead&&!P.aboard&&Math.hypot(p.x-P.x,p.y-(P.y-20))<18){monHitP(p.m,p.a);burst(p.x,p.y,p.col,6);return false}return true});
  mzones=mzones.filter(z=>{if((z.t-=dt)>0)return true;rings.push({x:z.x,y:z.y,r:z.r,t:.4,col:z.col});burst(z.x,z.y-8,z.col,14);if(!P.dead&&!P.aboard&&Math.hypot(P.x-z.x,(P.y-z.y)*1.5)<z.r+8)monHitP(z.m,z.a);return false});
+ mwaves=mwaves.filter(v=>{v.r+=300*dt;if(!v.hit&&!P.dead&&!P.aboard&&P.cv==null&&Math.abs(Math.hypot(P.x-v.x,(P.y-v.y)*1.5)-v.r)<17){v.hit=1;monHitP(v.m,v.a)}return v.r<470});
  if((prunT-=dt)<0){prunT=8;mons=mons.filter(m=>!(m.mn&&m.dead&&m.dT<time))}}
 /* ---------- v36 : jour et nuit (même heure pour tous les joueurs), lumières locales, pluie ---------- */
 const DAYL=1320,WETZ=[1,1,1,0,0,1,0,1,0,0];let NK=0,NKf=-1,RAIN=0,RNf=-1,LIT=[],LCV=null,LCX=null,LSP=null,WSP=null;
@@ -942,7 +968,7 @@ function bestiary(){const b=P.bst||{},ids=Object.keys(SP),n=ids.filter(i=>b[i]).
  openModal('Bestiaire',h('div',null,h('p',null,'Tu as vaincu '+n+' sortes de monstres sur '+ids.length+'. Bats un monstre pour découvrir sa fiche : son point faible, ce qu’il résiste et ce qu’il donne.'),
   h('div',{class:'bkg'},...ids.map(id=>{const S=SP[id],ok=!!b[id],wk=ok&&ELS[S.wk],rs=ok&&ELS[S.rs];return h('div',{class:'bkc'+(ok?'':' no')},bkPic(S,ok),h('b',null,ok?S.n:'???'),h('small',null,ok?'Vaincu '+b[id]+' fois':'Pas encore vaincu'),wk?h('small',{style:'color:'+wk.c},'Faible : '+wk.n):null,rs?h('small',null,'Résiste : '+rs.n):null,ok&&S.dr?h('small',null,'Butin : '+S.dr):null,ok&&NOCT[id]?h('small',{style:'color:#b9a8ff'},'Chasse la nuit'):ok&&DIUR[id]?h('small',{style:'color:#ffe08a'},'Dort la nuit'):null)}))))}
 /* ---------- v38 : monstres de jour et de nuit, fenêtre de statistiques ---------- */
-const NOCT={wolf:1,spider:1,bat:1,wisp:1,shade:1,stalker:1,wraith:1,eye:1,moth:1,lurker:1,paras:1,demon:1,maw:1},DIUR={hare:1,bee:1,sprout:1,ram:1,stag:1,fairy:1,turtle:1,griffon:1,pegas:1,toad:1,crab:1,shroom:1};
+const NOCT={wolf:1,spider:1,bat:1,wisp:1,shade:1,stalker:1,wraith:1,eye:1,moth:1,lurker:1,paras:1,demon:1,maw:1,owl:1,bogw:1,mummy:1,husk:1,voidw:1,drown:1,ashw:1,garg:1,icewolf:1},DIUR={boar:1,crow:1,unic:1,pixie:1,vultur:1,hare:1,bee:1,sprout:1,ram:1,stag:1,fairy:1,turtle:1,griffon:1,pegas:1,toad:1,crab:1,shroom:1};
 const mSleep=m=>NK>.7&&!m.boss&&!m.mb&&!m.el&&!m.cave&&!m.tgt&&!m.rc&&m.sp&&DIUR[m.sp.id]===1,
  agK=m=>{const id=m.sp&&m.sp.id;if(!id||m.boss||m.mb||m.cave)return 1;if(NK>.7)return DIUR[id]?.35:NOCT[id]?1.35:1;return NOCT[id]&&NK<.1?.8:1};
 function statsWin(){const c=CLASSES[P.cls],S=sty(),row=(a,b)=>h('div',{class:'sr'},h('span',null,a),h('span',null,b)),pc=v=>Math.round(v*100)+' %',gm=gdMax();
@@ -951,7 +977,7 @@ function statsWin(){const c=CLASSES[P.cls],S=sty(),row=(a,b)=>h('div',{class:'sr
   h('div',null,h('h4',null,'Défense'),row('Vie',Math.ceil(Math.max(0,P.hp))+' / '+P.max),row('Magie',Math.floor(P.mp)+' / '+P.mmax),row('Défense',''+P.def),row('Garde',Math.round(P.gd===undefined?gm:P.gd)+' / '+gm),row('Endurance',Math.round(P.sta===undefined?100:P.sta)+' / 100')),
   h('div',null,h('h4',null,'Aventure'),row('Or',''+P.gold),row('Boss vaincus',(P.uq||[]).length+' / 10'),row('Bestiaire',Object.keys(P.bst||{}).length+' / '+Object.keys(SP).length),row('Styles appris',(P.sl||[]).length+' / 5'),row('Checkpoints',(P.cps||[]).length+' / '+ZD.length)))))}
 const ZLORE=['Plaines d’Astréval : la dernière terre en paix. On raconte que le Cœur Primordial battait ici, avant d’être brisé en dix éclats.','Bois des Murmures : les arbres répètent les derniers mots des chevaliers partis chercher un éclat du Cœur.','Marais de Morvane : les racines de Velmora boivent tout ce qui tombe dans l’eau, même les souvenirs.','Désert des Rois Oubliés : sept rois dorment sous le sable, chacun serrant un morceau du Cœur.','Montagnes de Varkhûn : les géants ont gelé debout en attendant leur dernier frère, Orvak.','Archipel Interdit : les fées ont fermé ces îles le jour où le Cœur s’est brisé.','Terres Calcinées : le feu du dragon brûle depuis la chute du royaume.','Côte des Naufragés : tous ces bateaux cherchaient Nérys, la Reine Engloutie. Aucun n’est reparti.','Royaume Déchu : un royaume entier tombé du ciel. Kaelthor y est toujours enchaîné à son trône.','Les Profondeurs : c’est ici que le Cœur Primordial est tombé. Le Pèlerin t’y attend depuis toujours.'];
-function monFxDraw(){for(const z of mzones){const p=1-z.t/z.d;ell(z.x,z.y,z.r,z.r*.6,'rgba(255,70,50,'+(.12+.3*p)+')');cx.strokeStyle='rgba(255,70,50,.85)';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(z.x,z.y,z.r*p,z.r*.6*p,0,0,7);cx.stroke()}
+function monFxDraw(){for(const v of mwaves){const al=Math.max(0,1-v.r/470);cx.strokeStyle=v.col;cx.globalAlpha=al*.9;cx.lineWidth=7;cx.beginPath();cx.ellipse(v.x,v.y,v.r,v.r*.66,0,0,7);cx.stroke();cx.strokeStyle='#fff';cx.globalAlpha=al*.75;cx.lineWidth=2;cx.beginPath();cx.ellipse(v.x,v.y,v.r+5,(v.r+5)*.66,0,0,7);cx.stroke()}cx.globalAlpha=1;for(const z of mzones){const p=1-z.t/z.d;ell(z.x,z.y,z.r,z.r*.6,'rgba(255,70,50,'+(.12+.3*p)+')');cx.strokeStyle='rgba(255,70,50,.85)';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(z.x,z.y,z.r*p,z.r*.6*p,0,0,7);cx.stroke()}
  for(const p of mproj){const an=Math.atan2(p.vy,p.vx);cx.strokeStyle=p.col;cx.globalAlpha=.5;cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-Math.cos(an)*18,p.y-Math.sin(an)*18);cx.stroke();cx.globalAlpha=1;circ(p.x,p.y,6,p.col);circ(p.x,p.y,2.6,'#fff')}}
 /* ---------- v36 : monstres avec contour sombre et ombrage (même trait que les personnages) ---------- */
 const MGR={};
