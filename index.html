@@ -622,7 +622,7 @@ body.rtl #lgw,body.rtl .lgr,body.rtl #pf{direction:ltr}
  box-shadow:inset 0 0 0 2px rgba(0,0,0,.6),inset 0 1.4cqw 2.4cqw rgba(0,0,0,.6),inset 0 -1cqw 2cqw rgba(0,0,0,.45),inset 2cqw 0 3cqw rgba(0,0,0,.3),inset -2cqw 0 3cqw rgba(0,0,0,.3)}
 .vbr{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.5cqw}
 /* la lueur chaude de la lanterne sur le bois */
-.vbg{position:absolute;left:-12cqw;top:-16cqw;width:46cqw;height:46cqw;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,color-mix(in srgb,var(--fl) 42%,transparent) 0,color-mix(in srgb,var(--fl) 16%,transparent) 34%,transparent 68%);animation:vbGl 3.1s steps(1) infinite;opacity:.85}
+.vbg{position:absolute;left:-12cqw;top:-16cqw;width:46cqw;height:46cqw;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(circle,rgba(255,180,74,.4) 0,rgba(255,180,74,.15) 34%,transparent 68%);background:radial-gradient(circle,color-mix(in srgb,var(--fl) 42%,transparent) 0,color-mix(in srgb,var(--fl) 16%,transparent) 34%,transparent 68%);animation:vbGl 3.1s steps(1) infinite;opacity:.85}
 @keyframes vbGl{0%{opacity:.86}11%{opacity:.74}19%{opacity:.9}33%{opacity:.8}41%{opacity:.95}57%{opacity:.78}66%{opacity:.88}79%{opacity:.72}90%{opacity:.92}}
 /* la lanterne suspendue : elle se balance, sa flamme vacille */
 .vbl{position:absolute;left:-6.6cqw;top:-2.6cqw;width:10.4cqw;min-width:46px;z-index:4;pointer-events:none;transform-origin:50% 2%;animation:vbSw 4.6s ease-in-out infinite alternate;filter:drop-shadow(0 .5cqw .5cqw rgba(0,0,0,.6))}
@@ -671,7 +671,7 @@ body.rtl #lgw,body.rtl .lgr,body.rtl #pf{direction:ltr}
 .vbpl{left:1.1cqw}.vbpr{right:1.1cqw}.vbs .vbpl,.vbs .vbpr,.vbs2 .vbpl,.vbs2 .vbpr{top:50%;margin-top:-.62cqw}.vbs .vbpl,.vbs2 .vbpl{left:1.5cqw}.vbs .vbpr,.vbs2 .vbpr{right:1.5cqw}
 /* sceau de cire rouge */
 .vbsl{position:absolute;width:4.7cqw;height:4.7cqw;min-width:26px;min-height:26px;pointer-events:none;z-index:2;filter:drop-shadow(0 .2cqw .2cqw rgba(0,0,0,.55))}
-.vbsl.br{right:-2cqw;bottom:-1.7cqw}.vbsl.bl{left:-2cqw;bottom:-1.6cqw}.vbq.sbr .vbp em{padding-right:1.9cqw}.vbq.sbl .vbp em{padding-left:1.9cqw}.vbp em.vlg{font-size:clamp(11px,1.58cqw,19px)}.vbsl svg{display:block;width:100%;height:100%}
+.vbsl.br{right:-2cqw;bottom:-1.7cqw}.vbsl.bl{left:-2cqw;bottom:-1.6cqw}.vbq.sbr .vbp em{padding-right:1.9cqw}.vbq.sbl .vbp em{padding-left:1.9cqw}.vbp em.vlg{font-size:clamp(11px,1.58cqw,19px)}.vbq.fbr .vbp em{padding-left:2.4cqw;padding-right:2.4cqw}.vbsl svg{display:block;width:100%;height:100%}
 /* poutre du bas */
 #modal .card.vb .vbb{height:0}
 /* petits écrans : deux colonnes, puis une ; le panneau défile */
@@ -3118,15 +3118,15 @@ const VBLAN='<svg viewBox="0 0 90 196" aria-hidden="true"><g fill="none" stroke=
 const VBDEF='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="vbw" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter>'
  +'<pattern id="vbh" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="2.6" height="2.6" style="fill:var(--ink)" fill-opacity=".1"/><path d="M0 .5h2.6" style="stroke:var(--ink)" stroke-width=".55" stroke-opacity=".62"/></pattern><pattern id="vbk" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="2.2" height="2.2" style="fill:var(--ink)" fill-opacity=".26"/><path d="M0 .5h2.2M.5 0v2.2" style="stroke:var(--ink)" stroke-width=".5" stroke-opacity=".6"/></pattern>'
  +'<radialGradient id="vbsg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e2473c"/><stop offset=".55" stop-color="#b01f1c"/><stop offset="1" stop-color="#7a0f10"/></radialGradient>'
- +'<linearGradient id="vbfe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--fe) 70%,#fff)"/><stop offset=".4" style="stop-color:var(--fe)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--fe) 45%,#000)"/></linearGradient>'
+ +'<linearGradient id="vbfe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a8782" style="stop-color:color-mix(in srgb,var(--fe) 70%,#fff)"/><stop offset=".4" stop-color="#4b4744" style="stop-color:var(--fe)"/><stop offset="1" stop-color="#24211f" style="stop-color:color-mix(in srgb,var(--fe) 45%,#000)"/></linearGradient>'
  +'<radialGradient id="vbrv" cx="36%" cy="32%" r="70%"><stop offset="0" stop-color="#a9a297"/><stop offset=".6" stop-color="#55504a"/><stop offset="1" stop-color="#211e1b"/></radialGradient>'
- +'<radialGradient id="vblg" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" style="stop-color:color-mix(in srgb,var(--fl) 70%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--fl) 62%,#4a1c00)"/></radialGradient>'
+ +'<radialGradient id="vblg" cx="50%" cy="62%" r="62%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd27a" style="stop-color:color-mix(in srgb,var(--fl) 70%,#fff)"/><stop offset="1" stop-color="#a85a12" style="stop-color:color-mix(in srgb,var(--fl) 62%,#4a1c00)"/></radialGradient>'
  +'<radialGradient id="vbgl"><stop offset="0" style="stop-color:var(--fl);stop-opacity:.75"/><stop offset=".5" style="stop-color:var(--fl);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--fl);stop-opacity:0"/></radialGradient></defs></svg>';
 /* ouvre un panneau. reg = région (0 Clairval … 9), fl = couleur de la flamme de la lanterne, cards = [{il,t,d,big,seal,fold}] */
 function vbOpen(title,welcome,cards,note,reg,fl){const M=VBM[reg]||VBM[1],root=h('div',{class:'vbr'});let sel=null;
  root.append(h('div',{html:VBDEF}),h('div',{class:'vbs',style:'--d:.1s;transform:rotate(-.35deg)'},h('span',{style:'clip-path:'+vbTorn(reg*7+3,26,3)},welcome),h('i',{class:'vbpl'}),h('i',{class:'vbpr'})));
  const gd=h('div',{class:'vbgd'+(cards.length>6?' c4':'')});
- cards.forEach((c,k)=>{const tilt=[-1.3,.7,-.5,1.1,-.8,.9,-1,.6][k%8]+((reg*3+k)%3-1)*.25,q=h('div',{class:'vbq'+(c.seal?' s'+c.seal:''),style:'--r:'+tilt.toFixed(2)+'deg;--d:'+(.16+k*.07).toFixed(2)+'s'});
+ cards.forEach((c,k)=>{const tilt=[-1.3,.7,-.5,1.1,-.8,.9,-1,.6][k%8]+((reg*3+k)%3-1)*.25,q=h('div',{class:'vbq'+(c.seal?' s'+c.seal:'')+(c.fold?' f'+c.fold:''),style:'--r:'+tilt.toFixed(2)+'deg;--d:'+(.16+k*.07).toFixed(2)+'s'});
   const b=h('button',{class:'vbp',type:'button',style:'clip-path:'+vbTorn(reg*31+k*7+1,14,9,c.fold)},h('span',{class:'vbil',html:c.il}),h('b',null,c.t),h('i',{class:'vbdv'}),h('em',c.big?{class:'vbig'}:c.d.length>30?{class:'vlg'}:null,c.d),c.fold?h('i',{class:'vbfd '+c.fold}):null);
   /* le parchemin choisi se soulève un peu (un seul à la fois), avec un léger bruit de papier */
   b.addEventListener('click',()=>{if(sel&&sel!==q)sel.classList.remove('sel');sel=q.classList.toggle('sel')?q:null;snd('ui_paper',{pri:1})});
